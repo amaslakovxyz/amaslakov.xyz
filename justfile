@@ -4,6 +4,7 @@ default:
 install:
     uv sync
 
+# Blog at http://localhost:8734, «Монолит» at http://world.localhost:8734
 dev:
     uv run uvicorn blog.shell.app:app --reload --port 8734
 
@@ -12,33 +13,47 @@ run:
 
 test:
     uv run pytest -q
+    node tests/world/cursor.test.js
 
 check:
     uv run ruff check .
     uv run mypy
+    terraform -chdir=infra/terraform fmt -check -recursive
 
 vendor-htmx:
     curl -fsSL https://unpkg.com/htmx.org@2.0.3/dist/htmx.min.js \
         -o src/blog/web/static/htmx.min.js
 
-REMOTE_PATH := "/srv/blog-xyz"
-REMOTE_USER := env_var_or_default("VPS_USER", "exo")
-REMOTE_HOST := env_var_or_default("VPS_HOST", "142.93.162.168")
+ART_REPO := env_var_or_default("ART_REPO", env_var("HOME") + "/workspace/art")
 
-_deploy_excludes := "--exclude='.git/' --exclude='.venv/' --exclude='__pycache__/' --exclude='.pytest_cache/' --exclude='.mypy_cache/' --exclude='.ruff_cache/' --exclude='.DS_Store'"
+# Refresh the «Монолит» content snapshot from the art repo (then commit it)
+world-sync-content:
+    rm -rf src/blog/web/world/content
+    mkdir -p src/blog/web/world/content
+    cp {{ART_REPO}}/content/characters.json src/blog/web/world/content/
+    cp -R {{ART_REPO}}/content/img src/blog/web/world/content/img
+    git -C {{ART_REPO}} rev-parse --short HEAD > src/blog/web/world/content/SOURCE
 
-deploy-dry: test
-    rsync -azn --delete --itemize-changes {{_deploy_excludes}} ./ {{REMOTE_USER}}@{{REMOTE_HOST}}:{{REMOTE_PATH}}/
+# Package build/lambda.zip (arm64, python3.13)
+build-lambda:
+    scripts/build-lambda.sh
 
-deploy: test
-    rsync -az --delete {{_deploy_excludes}} ./ {{REMOTE_USER}}@{{REMOTE_HOST}}:{{REMOTE_PATH}}/
-    ssh {{REMOTE_USER}}@{{REMOTE_HOST}} "cd {{REMOTE_PATH}} && ~/.local/bin/uv sync --frozen"
-    ssh {{REMOTE_USER}}@{{REMOTE_HOST}} "sudo systemctl restart blog-xyz"
-    sleep 2
-    ssh {{REMOTE_USER}}@{{REMOTE_HOST}} "systemctl is-active blog-xyz"
+infra-init:
+    terraform -chdir=infra/terraform init
 
-status:
-    ssh {{REMOTE_USER}}@{{REMOTE_HOST}} "systemctl status blog-xyz.service --no-pager"
+infra-plan: build-lambda
+    terraform -chdir=infra/terraform plan
+
+# Infrastructure changes — local and human-gated; CI never applies.
+infra-apply: build-lambda
+    terraform -chdir=infra/terraform apply
+
+# Ship code by hand (CI does this on every push to main)
+deploy: test build-lambda
+    scripts/deploy.sh
+
+smoke:
+    scripts/smoke.sh
 
 logs:
-    ssh {{REMOTE_USER}}@{{REMOTE_HOST}} "journalctl -f -u blog-xyz.service -n 50"
+    aws logs tail /aws/lambda/amaslakov-xyz --region eu-central-1 --follow

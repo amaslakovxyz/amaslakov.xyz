@@ -8,6 +8,9 @@ concurrency:
   group: ci-cd-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     name: Lint & Test
@@ -19,10 +22,10 @@ jobs:
 
       - uses: astral-sh/setup-uv@v4
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       - name: Install dependencies
-        run: uv sync
+        run: uv sync --frozen
 
       - name: Lint (ruff)
         run: uv run ruff check .
@@ -33,19 +36,48 @@ jobs:
       - name: Test
         run: uv run pytest -q
 
+      - name: Test world site (node)
+        run: node tests/world/cursor.test.js
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform fmt + validate (offline)
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+
+  # Code only: infrastructure changes are a local, human-gated terraform apply.
   deploy:
-    name: Deploy with Ansible
-    runs-on: [self-hosted, Linux, X64]
+    name: Deploy to Lambda
+    runs-on: ubuntu-latest
     needs: ci
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy release with Ansible
-        working-directory: infra/ansible
-        run: >-
-          /home/exo/.venvs/blog-xyz-ansible/bin/ansible-playbook
-          release.yml
-          --extra-vars "blog_xyz_source_dir=$GITHUB_WORKSPACE"
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.13"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::025772230981:role/amaslakov-xyz-deploy
+          aws-region: eu-central-1
+
+      - name: Build Lambda package
+        run: scripts/build-lambda.sh
+
+      - name: Ship code, purge CDN, smoke-test
+        env:
+          FUNCTION_NAME: amaslakov-xyz
+          DISTRIBUTION_ID: E1EFQKTBK55LT7
+        run: scripts/deploy.sh

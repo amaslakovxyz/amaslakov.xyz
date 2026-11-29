@@ -12,14 +12,14 @@ Parked ideas and external references for the amaslakov.{xyz,com} sites.
 ### DevSecOps / security pack
 - `/.well-known/security.txt` (RFC 9116).
 - Published **PGP public key** + a `/pgp` page.
-- "How this site is built & shipped" transparency page (FastAPI → CI → Ansible → systemd).
+- "How this site is built & shipped" transparency page (FastAPI → CI → OIDC → Lambda + CloudFront).
 - Security headers A+ (CSP, HSTS, etc.) + Observatory score link.
 
 ### AI & agents
 - **"Ask my site"** — RAG chatbot as a terminal command (Claude API). Needs a
   server-side proxy, API key (secret/boundary), rate-limiting; has per-call cost.
 - **Agent demos gallery** — agents built, each with an asciinema recording.
-- **"Built with agents" colophon** — this site built via Claude Code + CI/Ansible.
+- **"Built with agents" colophon** — this site built via Claude Code + CI/Terraform.
 - MCP / tools showcase; shareable prompt / agent-config library.
 
 ### FDE positioning

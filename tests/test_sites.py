@@ -1,4 +1,4 @@
-from blog.core.sites import SITES, resolve_site
+from blog.core.sites import SITES, is_world_host, resolve_site
 
 
 def test_xyz_has_identity_fields() -> None:
@@ -23,3 +23,10 @@ def test_strips_port_and_case() -> None:
 
 def test_unknown_host_falls_back_to_xyz() -> None:
     assert resolve_site("localhost") == "xyz"
+
+
+def test_world_hosts() -> None:
+    assert is_world_host("world.amaslakov.xyz")
+    assert is_world_host("WORLD.localhost:8734")
+    assert not is_world_host("amaslakov.xyz")
+    assert not is_world_host("world.amaslakov.xyz.evil.example")

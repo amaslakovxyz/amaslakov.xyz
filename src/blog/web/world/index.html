@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Монолит</title>
+  <meta name="description" content="Рождаются игроками. Становятся NPC. Проигранная страна под Монолитом.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Фоновая сцена: волна + Монолит + план города (Canvas 2D) -->
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <!-- Экран 1: увертюра -->
+  <section id="cover" class="screen cover">
+    <div class="cover-inner">
+      <h1 id="logline" class="glitch"></h1>
+      <p id="sub"></p>
+      <button id="enter" class="btn btn-primary glitch"></button>
+    </div>
+    <p class="cover-hint" id="coverHint">потяни Монолит · клик — импульс волны</p>
+  </section>
+
+  <!-- Экран 2: город с высоты -->
+  <section id="city" class="screen" hidden>
+    <button id="cityBack" class="btn back">← увертюра</button>
+    <p id="tail" class="tail">В городе десятки таких. Тыкни того, кто проявился.</p>
+  </section>
+
+  <!-- Карточка-пьеса (оверлей) -->
+  <div id="framecard" class="framecard" hidden>
+    <button id="fcClose" class="fc-close">← город</button>
+    <div class="fc-art">
+      <figure class="fc-frame">
+        <img id="fcImg" alt="">
+        <figcaption id="fcPlate" class="fc-plate"></figcaption>
+      </figure>
+    </div>
+    <div class="fc-body">
+      <p id="fcName" class="fc-name glitch"></p>
+      <p id="fcLoop" class="fc-loop"></p>
+      <div id="fcMono" class="fc-monologue"></div>
+      <div id="fcIzlom" class="fc-izlom" hidden>
+        <p id="izPrompt" class="iz-prompt"></p>
+        <div id="izChoices" class="iz-choices"></div>
+        <div id="izResponse" class="iz-response" hidden>
+          <p id="izLine" class="iz-line"></p>
+          <p id="izReveal" class="iz-reveal"></p>
+        </div>
+      </div>
+      <div class="fc-actions">
+        <button id="fcReplay" class="fc-btn">пьеса заново ▸</button>
+        <button id="fcParl" class="fc-btn" hidden>внутренний парламент ▸</button>
+      </div>
+      <div id="fcParliament" class="fc-parliament" hidden>
+        <canvas id="parlCanvas" aria-hidden="true"></canvas>
+        <div id="parlVoices" class="parl-voices"></div>
+        <p id="parlMeter" class="parl-meter"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="cursor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

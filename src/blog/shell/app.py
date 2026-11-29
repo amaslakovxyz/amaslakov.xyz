@@ -7,7 +7,9 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.applications import Starlette
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Mount
 from starlette.templating import Jinja2Templates
 
 from blog.core.feed import render_feed
@@ -16,10 +18,12 @@ from blog.core.sitemap import render_sitemap
 from blog.core.sites import SITES, resolve_site
 from blog.shell.buildinfo import build_status
 from blog.shell.config import Settings, get_settings
+from blog.shell.hosts import HostDispatch
 from blog.shell.loader import load_posts
 
 _WEB = Path(__file__).resolve().parent.parent / "web"
 _templates = Jinja2Templates(directory=str(_WEB / "templates"))
+_WORLD = _WEB / "world"
 
 
 def _site_for(request: Request) -> SiteConfig:
@@ -111,4 +115,11 @@ def create_app() -> FastAPI:
     return app
 
 
-app = create_app()
+def create_asgi() -> HostDispatch:
+    """Blog + «Монолит» behind one entrypoint, chosen per request host."""
+    # Mounted in an app so a missing file is a 404 response, not a raised error.
+    world = Starlette(routes=[Mount("/", StaticFiles(directory=str(_WORLD), html=True))])
+    return HostDispatch(blog=create_app(), world=world)
+
+
+app = create_asgi()

@@ -37,7 +37,20 @@ _HOST_MAP: dict[str, SiteId] = {
 }
 
 
+# The «Монолит» static showcase, served by the same process (shell/hosts.py).
+# world.localhost is the local preview (`just dev`, then http://world.localhost:8734).
+WORLD_HOSTS = frozenset({"world.amaslakov.xyz", "world.localhost"})
+
+
+def _hostname(host: str) -> str:
+    return host.split(":", 1)[0].strip().lower()
+
+
 def resolve_site(host: str, default: SiteId = "xyz") -> SiteId:
     """Map a request ``Host`` header to the only supported site."""
-    hostname = host.split(":", 1)[0].strip().lower()
-    return _HOST_MAP.get(hostname, default)
+    return _HOST_MAP.get(_hostname(host), default)
+
+
+def is_world_host(host: str) -> bool:
+    """True when the request targets the «Монолит» static site."""
+    return _hostname(host) in WORLD_HOSTS

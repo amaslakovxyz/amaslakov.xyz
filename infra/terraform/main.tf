@@ -17,6 +17,8 @@ locals {
   hosts       = [local.domain, local.world]
   lambda_zip  = "${path.module}/../../build/lambda.zip"
   github_repo = "amaslakovxyz/amaslakov.xyz"
+  # GET repos/amaslakovxyz/amaslakov.xyz/actions/oidc/customization/sub
+  github_repo_immutable = "amaslakovxyz@29117334/amaslakov.xyz@1413061426"
 }
 
 data "aws_caller_identity" "current" {}

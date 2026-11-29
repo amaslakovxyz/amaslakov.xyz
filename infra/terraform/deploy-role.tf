@@ -27,7 +27,12 @@ data "aws_iam_policy_document" "deploy_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_repo}:ref:refs/heads/main"]
+      # This repo mints immutable subjects (owner@id/repo@id), which survive
+      # renames; the plain form is kept in case the setting is reverted.
+      values = [
+        "repo:${local.github_repo_immutable}:ref:refs/heads/main",
+        "repo:${local.github_repo}:ref:refs/heads/main",
+      ]
     }
   }
 }

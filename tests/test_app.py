@@ -99,3 +99,14 @@ def test_feed_served() -> None:
 
 def test_cv_is_404() -> None:
     assert client.get("/cv", headers=XYZ).status_code == 404
+
+
+def test_head_requests_succeed() -> None:
+    # CDNs and uptime checks probe with HEAD; FastAPI routes are GET-only by default.
+    for path in ("/", "/essays", "/essays/on-beginnings", "/feed.xml"):
+        assert client.head(path, headers=XYZ).status_code == 200, path
+
+
+def test_wrong_method_is_405_not_500() -> None:
+    r = TestClient(create_app(), raise_server_exceptions=False).post("/", headers=XYZ)
+    assert r.status_code == 405

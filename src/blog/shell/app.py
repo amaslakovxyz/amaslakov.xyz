@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.applications import Starlette
@@ -24,6 +25,8 @@ from blog.shell.loader import load_posts
 _WEB = Path(__file__).resolve().parent.parent / "web"
 _templates = Jinja2Templates(directory=str(_WEB / "templates"))
 _WORLD = _WEB / "world"
+# HEAD alongside GET: CDNs and uptime probes use it; FastAPI routes omit it.
+_READ = ["GET", "HEAD"]
 
 
 def _site_for(request: Request) -> SiteConfig:
@@ -48,7 +51,7 @@ def create_app() -> FastAPI:
     _templates.env.globals["build"] = build_status(app.state.settings)
     app.mount("/static", StaticFiles(directory=str(_WEB / "static")), name="static")
 
-    @app.get("/", response_class=HTMLResponse)
+    @app.api_route("/", methods=_READ, response_class=HTMLResponse)
     def index(request: Request) -> Response:
         site = _site_for(request)
         posts = _load(request, site)
@@ -57,25 +60,25 @@ def create_app() -> FastAPI:
         )
 
 
-    @app.get("/feed.xml")
+    @app.api_route("/feed.xml", methods=_READ)
     def feed(request: Request) -> Response:
         site = _site_for(request)
         xml = render_feed(site, _load(request, site))
         return Response(content=xml, media_type="application/rss+xml")
 
-    @app.get("/robots.txt", response_class=PlainTextResponse)
+    @app.api_route("/robots.txt", methods=_READ, response_class=PlainTextResponse)
     def robots(request: Request) -> Response:
         site = _site_for(request)
         body = f"User-agent: *\nAllow: /\nSitemap: {site.base_url}/sitemap.xml\n"
         return PlainTextResponse(body)
 
-    @app.get("/sitemap.xml")
+    @app.api_route("/sitemap.xml", methods=_READ)
     def sitemap(request: Request) -> Response:
         site = _site_for(request)
         xml = render_sitemap(site, _load(request, site))
         return Response(content=xml, media_type="application/xml")
 
-    @app.get("/{collection}", response_class=HTMLResponse)
+    @app.api_route("/{collection}", methods=_READ, response_class=HTMLResponse)
     def listing(request: Request, collection: str, tag: str | None = None) -> Response:
         site = _site_for(request)
         if collection != site.collection:
@@ -91,7 +94,7 @@ def create_app() -> FastAPI:
             {"site": site, "posts": posts, "active_tag": tag, "tags": tags},
         )
 
-    @app.get("/{collection}/{slug}", response_class=HTMLResponse)
+    @app.api_route("/{collection}/{slug}", methods=_READ, response_class=HTMLResponse)
     def detail(request: Request, collection: str, slug: str) -> Response:
         site = _site_for(request)
         if collection != site.collection:
@@ -104,13 +107,14 @@ def create_app() -> FastAPI:
         raise HTTPException(status_code=404)
 
     @app.exception_handler(StarletteHTTPException)
-    def on_http_error(request: Request, exc: StarletteHTTPException) -> Response:
+    async def on_http_error(request: Request, exc: StarletteHTTPException) -> Response:
         if exc.status_code == 404:
             site = _site_for(request)
             return _templates.TemplateResponse(
                 request, "shared/404.html", {"site": site}, status_code=404
             )
-        raise exc
+        # Re-raising here would turn every 405/4xx into a 500.
+        return await http_exception_handler(request, exc)
 
     return app
 

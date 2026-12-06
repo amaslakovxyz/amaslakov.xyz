@@ -18,7 +18,26 @@
 }
 
 /* hero */
-.hero { padding-top: .5rem; }
+.hero { padding-top: .5rem; position: relative; overflow: hidden; }
+/* aurora: a soft gradient field that drifts behind the hero */
+.aurora-bg {
+  position: absolute; inset: -25%; z-index: 0; pointer-events: none;
+  filter: blur(48px); opacity: .8;
+  background:
+    radial-gradient(38% 42% at 22% 28%, color-mix(in srgb, var(--c-violet) 55%, transparent), transparent 70%),
+    radial-gradient(34% 40% at 80% 20%, color-mix(in srgb, var(--c-blue) 50%, transparent), transparent 70%),
+    radial-gradient(42% 46% at 64% 86%, color-mix(in srgb, var(--c-cyan) 42%, transparent), transparent 72%),
+    radial-gradient(30% 36% at 12% 90%, color-mix(in srgb, var(--c-pink) 34%, transparent), transparent 72%);
+  animation: aurora 16s ease-in-out infinite;
+}
+@keyframes aurora {
+  0% { transform: translate(0, 0) rotate(0) scale(1); }
+  33% { transform: translate(4%, -3%) rotate(6deg) scale(1.08); }
+  66% { transform: translate(-3%, 3%) rotate(-5deg) scale(1.04); }
+  100% { transform: translate(0, 0) rotate(0) scale(1); }
+}
+/* keep hero content above the aurora layer */
+.hero > *:not(.aurora-bg) { position: relative; z-index: 1; }
 .hero .prompt { font-family: var(--mono); color: var(--muted); font-size: .9rem; margin: 0 0 .6rem; }
 .hero .prompt .c { color: var(--c-cyan); }
 .hero .cursor { display: inline-block; width: .55ch; background: var(--accent);
@@ -26,33 +45,56 @@
 @keyframes blink { 50% { opacity: 0; } }
 .hero .name {
   font-size: clamp(2rem, 7vw, 2.8rem); margin: .1rem 0 .6rem; letter-spacing: -.015em;
-  background: linear-gradient(100deg, var(--c-violet), var(--c-blue) 55%, var(--c-cyan));
+  background: linear-gradient(100deg, var(--c-violet), var(--c-blue) 40%, var(--c-cyan) 60%, var(--c-violet));
+  background-size: 260% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+@keyframes flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 .nf { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center;
   font-family: var(--mono); margin: .3rem 0 1.2rem; }
 .avatar { width: 150px; height: 150px; border-radius: 12px; border: 1px solid var(--border);
   image-rendering: pixelated; object-fit: cover; object-position: 50% 30%;
-  box-shadow: 0 0 0 1px var(--c-violet); }
+  box-shadow: 0 0 0 1px var(--c-violet), 0 0 18px -10px var(--c-violet);
+  animation: glow 4.5s ease-in-out infinite; }
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 1px var(--c-violet), 0 0 18px -10px var(--c-violet); }
+  50% { box-shadow: 0 0 0 1px var(--c-cyan), 0 0 26px -6px var(--c-blue); }
+}
 .nf-info { font-size: .88rem; }
 .nf-info .k { color: var(--accent); display: inline-block; min-width: 4.7rem; }
 .nf-info .v { color: var(--fg); }
 .nf-info .dim { color: var(--muted); } .nf-info .pin { color: var(--c-pink); }
 .hero-links { display: flex; flex-wrap: wrap; gap: 1.1rem; font-family: var(--mono);
   font-size: .85rem; margin-bottom: 1.4rem; }
-.hero-links a { text-decoration: none; }
+.hero-links a { text-decoration: none; position: relative; }
+.hero-links a::after {
+  content: ""; position: absolute; left: 50%; right: 50%; bottom: -3px; height: 2px;
+  border-radius: 2px; background: currentColor; transition: left .25s ease, right .25s ease;
+}
+.hero-links a:hover { text-decoration: none; }
+.hero-links a:hover::after { left: 0; right: 0; }
 .divider { color: var(--border); font-family: var(--mono); font-size: .9rem;
   letter-spacing: .08em; overflow: hidden; white-space: nowrap; margin: 1.6rem 0; }
 .divider b { color: var(--accent); }
 .recent h2 { font-size: .78rem; font-family: var(--mono); text-transform: uppercase;
   letter-spacing: .1em; color: var(--muted); }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.anim > * { animation: rise .6s cubic-bezier(.22,.8,.3,1) both; }
-.anim > *:nth-child(2) { animation-delay: .07s; } .anim > *:nth-child(3) { animation-delay: .14s; }
-.anim > *:nth-child(4) { animation-delay: .21s; } .anim > *:nth-child(5) { animation-delay: .28s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+/* staggered entrance; aurora-bg is child 1, so content runs from child 2 */
+.anim > *:not(.aurora-bg) { animation: rise .6s cubic-bezier(.22,.8,.3,1) both; }
+.anim > *:nth-child(3) { animation-delay: .07s; } .anim > *:nth-child(4) { animation-delay: .14s; }
+.anim > *:nth-child(5) { animation-delay: .21s; } .anim > *:nth-child(6) { animation-delay: .28s; }
+/* the name rises once, then its gradient flows forever */
+.anim > .name { animation: rise .6s cubic-bezier(.22,.8,.3,1) .07s both, flow 7s ease-in-out infinite .07s; }
 @media (max-width: 460px) { .nf { grid-template-columns: 1fr; } .avatar { width: 120px; height: 120px; } }
 @media (prefers-reduced-motion: reduce) {
-  .anim > * { animation: none; } .hero .cursor { animation: none; }
+  .anim > *:not(.aurora-bg) { animation: none; }
+  .hero .name { animation: none; }
+  .hero .cursor { animation: none; }
+  .aurora-bg { animation: none; opacity: .45; }
+  .avatar { animation: none; }
 }
 
 /* footer status bar */

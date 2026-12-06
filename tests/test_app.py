@@ -122,12 +122,14 @@ def test_fx_modules_resolve() -> None:
     assert m, "importmap missing"
     imports: dict[str, str] = json.loads(m.group(1))["imports"]
     addons = imports["three/addons/"]
+    # three.webgpu.js imports ./three.core.js, which the importmap does not name.
+    build_dir = imports["three/webgpu"].rsplit("/", 1)[0]
     urls = [u for u in imports.values() if not u.endswith("/")]
     urls += re.findall(r'src="(/static/fx/[^"]+)"', text)
     urls += [
         f"{addons}tsl/display/BloomNode.js",
         f"{addons}tsl/display/FilmNode.js",
-        "/static/vendor/three-0.187.0/three.core.js",
+        f"{build_dir}/three.core.js",
     ]
     assert len(urls) >= 8
     for url in urls:

@@ -28,10 +28,13 @@ vendor-htmx:
 THREE := "0.187.0"
 
 # Vendor Three.js (WebGPU build + TSL + two post FX addons). Bump THREE here AND the importmap in templates/shared/base.html.
+# Upstream ships only unminified builds; jsDelivr's `.min.js` is its own Terser output of the same file.
+# Saved under the upstream names because the builds import each other as ./three.core.js and ./three.tsl.js.
+# The jsDelivr source-map comment points to /sm/… on our host, so it is removed.
 vendor-three:
-    rm -rf src/blog/web/static/vendor/three-{{THREE}}
+    rm -rf src/blog/web/static/vendor/three-*
     mkdir -p src/blog/web/static/vendor/three-{{THREE}}/addons/tsl/display
-    for f in core tsl webgpu; do curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/build/three.$f.min.js -o src/blog/web/static/vendor/three-{{THREE}}/three.$f.js; done
+    for f in core tsl webgpu; do out=src/blog/web/static/vendor/three-{{THREE}}/three.$f.js; curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/build/three.$f.min.js -o $out && sed -i.bak '/^\/\/# sourceMappingURL=/d' $out && rm $out.bak || exit 1; done
     for f in BloomNode FilmNode; do curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/examples/jsm/tsl/display/$f.js -o src/blog/web/static/vendor/three-{{THREE}}/addons/tsl/display/$f.js; done
     curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/LICENSE -o src/blog/web/static/vendor/three-{{THREE}}/LICENSE
 

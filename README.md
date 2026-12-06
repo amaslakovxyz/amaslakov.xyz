@@ -37,7 +37,8 @@ Each blog page has a GPU background in `src/blog/web/static/fx/`:
 
 Three.js is vendored (no npm, no bundler). To change the version, edit `THREE`
 in the `justfile` and the importmap in `templates/shared/base.html`, then run
-`just vendor-three` and commit `static/vendor/three-<version>/`.
+`just vendor-three` and commit `static/vendor/three-<version>/`. The recipe deletes
+the old version directory.
 
 ## Runtime (AWS, eu-central-1)
 

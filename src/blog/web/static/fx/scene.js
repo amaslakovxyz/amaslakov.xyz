@@ -19,7 +19,6 @@ const canvas = document.getElementById('fx');
 if (canvas) start(canvas);
 
 async function start(canvas) {
-  let renderer;
   try {
     const mq = (q) => window.matchMedia(q).matches;
     const query = new URLSearchParams(location.search).get('fx');
@@ -39,12 +38,12 @@ async function start(canvas) {
     const animated = mode !== 'static';
     const coarse = mq('(pointer: coarse)');
 
-    // Heavy work (≈1.3 MB of modules) starts after `load`, after the hero rise animation
-    // (≈0.9 s, it holds the LCP), and on idle. It never competes with first paint or LCP.
+    // Heavy work (≈1.3 MB of modules) starts after `load` and on idle, so it never competes
+    // with first paint or LCP. The home hero holds its LCP in a ≈0.9 s rise animation; wait it out.
     if (document.readyState !== 'complete') {
       await new Promise((r) => window.addEventListener('load', r, { once: true }));
     }
-    await new Promise((r) => setTimeout(r, 1200));
+    if (document.querySelector('.anim')) await new Promise((r) => setTimeout(r, 1200));
     await new Promise((r) => (window.requestIdleCallback || setTimeout)(r, { timeout: 1000 }));
     const [THREE, TSL, { bloom }, { film }] = await Promise.all([
       import('three/webgpu'),
@@ -64,14 +63,17 @@ async function start(canvas) {
       getComputedStyle(document.documentElement).getPropertyValue(name).trim());
 
     // --- renderer, scene, camera --------------------------------------------
-    renderer = new THREE.WebGPURenderer({ canvas, antialias: false, forceWebGL: query === 'webgl' });
+    // Size from the canvas box, not innerHeight: on mobile the two differ while the URL bar shows.
+    const boxW = () => canvas.clientWidth || innerWidth;
+    const boxH = () => canvas.clientHeight || innerHeight;
+    const renderer = new THREE.WebGPURenderer({ canvas, antialias: false, forceWebGL: query === 'webgl' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, preset === 'hero' ? 1.5 : 1));
-    renderer.setSize(innerWidth, innerHeight, false);
+    renderer.setSize(boxW(), boxH(), false);
     await renderer.init();
     if (query === 'webgl') console.info('fx: webgl backend', !!renderer.backend.isWebGLBackend);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(45, boxW() / boxH(), 0.1, 100);
     camera.position.set(0, 0, CAM_Z);
     camera.lookAt(0, 0, 0);
 
@@ -210,27 +212,30 @@ async function start(canvas) {
       uScroll.value = scroll;
     }
 
+    // A still scene (reduced motion, or a slow GPU) renders only on resize and theme change.
+    let still = !animated;
+    function renderStill() { place(); pipeline.render(); }
+
     function onResize() {
-      camera.aspect = innerWidth / innerHeight;
+      camera.aspect = boxW() / boxH();
       camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight, false);
-      if (!animated) { place(); pipeline.render(); }
+      renderer.setSize(boxW(), boxH(), false);
+      if (still) renderStill();
     }
 
     applyTheme();
     renderer.compute(computeInit);
-    window.addEventListener('resize', onResize);
-    new MutationObserver(() => { applyTheme(); if (!animated) { place(); pipeline.render(); } })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    // Reduced motion: let the field settle a little, then keep one still frame.
+    for (let i = 0; i < (animated ? 1 : 60); i++) renderer.compute(computeUpdate);
+    // The first render builds every node graph. It runs here, inside the try, so a build
+    // error disables the scene. In the animation loop the same error would repeat each frame.
+    renderStill();
+    canvas.classList.add('on');
 
-    if (!animated) {
-      // Reduced motion: let the field settle a little, then show one still frame.
-      for (let i = 0; i < 60; i++) renderer.compute(computeUpdate);
-      place();
-      pipeline.render();
-      canvas.classList.add('on');
-      return;
-    }
+    window.addEventListener('resize', onResize);
+    new MutationObserver(() => { applyTheme(); if (still) renderStill(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (!animated) return;
 
     window.addEventListener('pointermove', (e) => {
       ndc.x = (e.clientX / innerWidth) * 2 - 1;
@@ -239,14 +244,17 @@ async function start(canvas) {
     }, { passive: true });
     document.addEventListener('pointerleave', () => { uPointerOn.value = 0; });
     if (P.orb) {
-      window.addEventListener('pointerdown', (e) => {
+      // `click`, not `pointerdown`: a touch pan must not fire a shockwave.
+      window.addEventListener('click', (e) => {
         if (!e.target.closest('a,button,input,textarea')) uPulse.value = 1;
-      }, { passive: true });
+      });
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
     // --- loop + one-shot quality guard -----------------------------------------
+    // If the median frame of frames 30–120 is slower than ≈36 fps, stop the loop and keep
+    // a still frame: on a slow GPU that is the only cut that removes most of the load.
     let frameNo = 0;
     let last = 0;
     const deltas = [];
@@ -257,8 +265,9 @@ async function start(canvas) {
       if (++frameNo === 120) {
         deltas.sort((a, b) => a - b);
         if (deltas[deltas.length >> 1] > 28) {
-          renderer.setPixelRatio(1);
-          sprite.count = Math.floor(N / 2);
+          still = true;
+          renderer.setAnimationLoop(null);
+          return;
         }
       }
 
@@ -277,17 +286,16 @@ async function start(canvas) {
 
       renderer.compute(computeUpdate);
       pipeline.render();
-      if (frameNo === 1) canvas.classList.add('on');
     }
     renderer.setAnimationLoop(frame);
     document.addEventListener('visibilitychange', () => {
       // Pause timing too, so the guard never measures a hidden tab.
       last = 0;
-      renderer.setAnimationLoop(document.hidden ? null : frame);
+      if (!still) renderer.setAnimationLoop(document.hidden ? null : frame);
     });
   } catch (err) {
+    // Nothing above starts the loop or adds listeners before the last fallible step.
     console.warn('fx: disabled', err);
-    if (renderer) renderer.setAnimationLoop(null);
     canvas.remove();
   }
 }

@@ -54,6 +54,7 @@ def _nomad_context(
         "nomad_json": nomad_payload(nomad),
         "stats": travel_stats(nomad.trips),
         "essay_count": len(posts),
+        "essay_slugs": {p.meta.slug for p in posts},
         "now_age": days_since(nomad.now.updated, today=date.today()) if nomad.now else None,
     }
 

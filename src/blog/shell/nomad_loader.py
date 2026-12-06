@@ -17,10 +17,15 @@ from blog.shell.schema import GuestbookFile, LairsFile, NowFile, TripsFile
 
 
 def _read(path: Path) -> dict[str, Any] | None:
+    """A missing, empty, or comment-only file means "not configured" (None)."""
     if not path.is_file():
         return None
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return data if isinstance(data, dict) else {}
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        # CI loads the committed files (tests), so a broken file fails before deploy.
+        raise ValueError(f"{path}: invalid YAML: {exc}") from exc
+    return data if isinstance(data, dict) and data else None
 
 
 def load_nomad(content_root: Path, site: SiteConfig) -> Nomad:

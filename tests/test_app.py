@@ -1,5 +1,7 @@
 import json
 import re
+import shutil
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -198,3 +200,19 @@ def test_nomad_pages_load_no_external_scripts() -> None:
 def test_nomad_pages_answer_head() -> None:
     for path in ("/travel", "/hello"):
         assert client.head(path, headers=XYZ).status_code == 200, path
+
+
+def test_stamp_links_to_its_essay(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "content", content)
+    trips = content / "xyz" / "data" / "trips.yaml"
+    trips.write_text(
+        trips.read_text(encoding="utf-8").replace(
+            'title: "Bali, after the hype"}', 'title: "Bali, after the hype", essay: on-beginnings}'
+        ),
+        encoding="utf-8",
+    )
+    app = create_app()
+    app.state.settings.content_root = content
+    text = TestClient(app).get("/travel", headers=XYZ).text
+    assert 'href="/essays/on-beginnings"' in text

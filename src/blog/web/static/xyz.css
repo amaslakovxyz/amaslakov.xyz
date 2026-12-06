@@ -206,6 +206,7 @@
   font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; text-align: center; line-height: 1.2;
   transform: rotate(var(--rot)); opacity: .9; display: inline-flex; flex-direction: column; justify-content: center; }
 .stamp.round { border-radius: 50%; width: 6.2rem; height: 6.2rem; }
+a.stamp { text-decoration: none; } a.stamp:hover { opacity: 1; filter: brightness(1.25); }
 .stamp b { font-size: .78rem; } .stamp em { font-style: normal; font-size: .66rem; } .stamp small { font-size: .62rem; opacity: .8; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

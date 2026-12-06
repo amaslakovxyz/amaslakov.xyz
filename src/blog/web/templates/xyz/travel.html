@@ -41,9 +41,10 @@
   <div class="stamps">
     {% for t in nomad.trips|reverse %}
     {% set rot = ((loop.index * 37) % 28) - 14 %}
-    <span class="stamp{% if loop.index is divisibleby 3 %} round{% endif %}" style="--rot: {{ rot }}deg; --ink: var({{ ['--c-pink', '--c-blue', '--c-yellow', '--c-green', '--c-cyan', '--c-red'][loop.index0 % 6] }})">
+    {% set linked = t.essay and t.essay in essay_slugs %}
+    <{{ 'a' if linked else 'span' }} class="stamp{% if loop.index is divisibleby 3 %} round{% endif %}"{% if linked %} href="/{{ site.collection }}/{{ t.essay }}" title="{{ t.title }}"{% endif %} style="--rot: {{ rot }}deg; --ink: var({{ ['--c-pink', '--c-blue', '--c-yellow', '--c-green', '--c-cyan', '--c-red'][loop.index0 % 6] }})">
       <b>{{ t.dest.city }}</b><em>✈ {{ t.dest.code }}</em><small>{{ t.date.strftime("%Y·%m") }}</small>
-    </span>
+    </{{ 'a' if linked else 'span' }}>
     {% endfor %}
   </div>
 </section>

@@ -108,3 +108,14 @@ def test_repo_content_loads() -> None:
     root = Path(__file__).resolve().parents[1] / "content"
     n = load_nomad(root, SITE)
     assert n.now is not None and n.lairs and n.trips
+
+
+def test_empty_or_comment_only_files_mean_not_configured(tmp_path: Path) -> None:
+    root = write(tmp_path, now="# nothing yet\n", trips="", lairs="---\n", guestbook="[]\n")
+    n = load_nomad(root, SITE)
+    assert n.now is None and n.trips == () and n.lairs == () and n.notes == ()
+
+
+def test_broken_yaml_names_the_file(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="now.yaml"):
+        load_nomad(write(tmp_path, now="city: [unclosed\n"), SITE)

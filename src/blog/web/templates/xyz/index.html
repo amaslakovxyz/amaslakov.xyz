@@ -1,4 +1,5 @@
 {% extends "shared/base.html" %}
+{% import "xyz/_nomad.html" as ui %}
 {% block fx %}hero{% endblock %}
 {% block content %}
 <section class="hero anim">
@@ -10,13 +11,27 @@
       <img class="avatar" src="/static/img/anton-pixel.png" width="150" height="150"
            alt="Anton — pixel art">
     </div>
-    <div class="nf-info">
-      {% if site.location %}
-      <div><span class="k">location</span><span class="v"><span class="pin">◉</span>
-        {{ site.location.label }} <span class="dim">{{ site.location.coords }}</span>
-        <span class="dim">·</span> <span class="clk" id="clk"
-          data-tz="{{ site.location.tz }}">··:··:··</span></span></div>
-      {% endif %}
+    <div class="nf-info now-chip-wrap">
+      {% set now = nomad.now %}
+      {% set loc_label = (now.place.city ~ ", " ~ now.place.country) if now else (site.location.label if site.location else "") %}
+      {% set loc_coords = now.coords if now else (site.location.coords if site.location else "") %}
+      {% set loc_tz = now.tz if now else (site.location.tz if site.location else "UTC") %}
+      <div class="now-chip" data-tz="{{ loc_tz }}">
+        <div class="sky" id="sky" aria-hidden="true"><i class="orb"></i></div>
+        {% if loc_label %}
+        <div><span class="k">location</span><span class="v"><span class="pin">◉</span>
+          {{ loc_label }} <span class="dim">{{ loc_coords }}</span>
+          <span class="dim">·</span> <span class="clk" id="clk"
+            data-tz="{{ loc_tz }}">··:··:··</span></span></div>
+        {% endif %}
+        <div><span class="k">status</span><span class="v st" id="now-status">…</span></div>
+        {% if now and now.doing %}<div><span class="k">now</span><span class="v">{{ now.doing }}</span></div>{% endif %}
+        {% if now and now.reading %}<div><span class="k">reading</span><span class="v">{{ now.reading }}</span></div>{% endif %}
+        {% if now and now.listening %}<div><span class="k">listening</span><span class="v"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{{ now.listening }}</span></div>{% endif %}
+        {% if now_age is not none %}
+        <div class="now-age{% if now_age > 60 %} stale{% endif %}"><span class="live" aria-hidden="true"></span>updated {{ "today" if now_age == 0 else (now_age ~ (" day" if now_age == 1 else " days") ~ " ago") }}</div>
+        {% endif %}
+      </div>
     </div>
   </div>
 
@@ -35,6 +50,37 @@
     <a class="book-btn" href="{{ site.booking_url }}" target="_blank" rel="noopener" data-magnetic>◷ book a slot →</a>
   </p>
   {% endif %}
+</section>
+
+{% if nomad.lairs %}
+<section class="lairs">
+  <div class="divider" aria-hidden="true">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ <b>◆</b> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</div>
+  <h2 class="about-h">~ ls lairs/ {{ ui.sample_badge(nomad) }}</h2>
+  <div class="lair-row">
+    {% for lair in nomad.lairs %}{{ ui.lair_card(lair) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="explore">
+  <h2 class="about-h">~ ls ./</h2>
+  <div class="tiles">
+    <a class="tile" href="/travel" style="--tc: var(--c-cyan)">
+      <b>travel/</b>
+      <span>globe · stamps · boarding passes</span>
+      <small>{{ stats.flights }} flights · {{ stats.countries }} countries · {{ "{:,}".format(stats.km) }} km</small>
+    </a>
+    <a class="tile" href="/hello" style="--tc: var(--c-pink)">
+      <b>hello/</b>
+      <span>how far are you from me?</span>
+      <small>guestbook · {{ nomad.notes|length }} note{{ "" if nomad.notes|length == 1 else "s" }}</small>
+    </a>
+    <a class="tile" href="/{{ site.collection }}" style="--tc: var(--c-yellow)">
+      <b>{{ site.collection }}/</b>
+      <span>essays and notes</span>
+      <small>{{ essay_count }} published</small>
+    </a>
+  </div>
 </section>
 
 <section class="about">
@@ -61,3 +107,4 @@
 })();
 </script>
 {% endblock %}
+{% block scripts %}<script src="/static/nomad/nomad.js" defer></script>{% endblock %}

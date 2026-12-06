@@ -1,0 +1,42 @@
+{# Shared macros for the nomad widgets. #}
+
+{% macro sample_badge(nomad) -%}
+{% if nomad.sample %}<span class="sample-badge" title="Placeholder data: see content/xyz/data/*.yaml">sample data</span>{% endif %}
+{%- endmacro %}
+
+{% macro data_block(nomad_json) -%}
+<script type="application/json" id="nomad-data">{{ nomad_json|tojson }}</script>
+{%- endmacro %}
+
+{% macro lair_card(lair) -%}
+<div class="holo lair-holo">
+  <article class="lair-card" style="--c1: {{ lair.colors[0] }}; --c2: {{ lair.colors[1] }}">
+    <header><b>{{ lair.place.city }}</b><small>{{ lair.place.country }}</small></header>
+    <div class="lair-art" aria-hidden="true">{{ lair.emoji }}</div>
+    <dl class="lair-stats">
+      {% for key, val in [("wifi", lair.stats.wifi), ("cost", lair.stats.cost), ("sun", lair.stats.sun), ("vibe", lair.stats.vibe), ("chaos", lair.stats.chaos)] %}
+      <dt>{{ key }}</dt><dd><span class="bar" style="--w: {{ val }}%"></span><span class="num">{{ val }}</span></dd>
+      {% endfor %}
+    </dl>
+    <p class="lair-flavor">“{{ lair.flavor }}”</p>
+    <footer>{{ lair.role }}</footer>
+  </article>
+</div>
+{%- endmacro %}
+
+{% macro boarding_pass(trip, essay_slugs, collection) -%}
+{% set linked = trip.essay and trip.essay in essay_slugs %}
+<{{ 'a' if linked else 'div' }} class="bpass"{% if linked %} href="/{{ collection }}/{{ trip.essay }}"{% endif %}>
+  <div class="bp-main">
+    <div class="bp-top">amaslakov.xyz · {{ 'essay' if linked else 'trip log' }}</div>
+    <div class="bp-route"><span>{{ trip.origin.code }}</span><i>✈</i><span>{{ trip.dest.code }}</span></div>
+    <div class="bp-cities">{{ trip.origin.city }} → {{ trip.dest.city }}</div>
+    <div class="bp-title">{{ trip.title }}</div>
+  </div>
+  <div class="bp-stub">
+    <span>date</span><b>{{ trip.date.strftime("%b %y")|upper }}</b>
+    <span>to</span><b>{{ trip.dest.country }}</b>
+    <div class="bp-barcode" aria-hidden="true"></div>
+  </div>
+</{{ 'a' if linked else 'div' }}>
+{%- endmacro %}

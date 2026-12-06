@@ -1,0 +1,5 @@
+# Guestbook notes shown on /hello. Curated: a note appears only after a commit.
+# Text is at most 280 characters. A Telegram bot will propose notes later.
+sample: true
+notes:
+  - {name: anton, from: Tbilisi, date: 2026-12-07, text: "Hi! Leave a note — where are you from, and where should I go next?"}

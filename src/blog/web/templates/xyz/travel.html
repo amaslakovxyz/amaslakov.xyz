@@ -1,0 +1,54 @@
+{% extends "shared/base.html" %}
+{% import "xyz/_nomad.html" as ui %}
+{% block title %}travel · {{ site.title }}{% endblock %}
+{% block og_title %}travel log · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="hero travel-hero">
+  <p class="prompt"><span class="c">~</span> cd travel &amp;&amp; ls</p>
+  <h1 class="name" data-scramble>Travel log</h1>
+  <p class="dim-line">Past trips only, city level. {{ ui.sample_badge(nomad) }}</p>
+</section>
+
+<section class="globe-panel">
+  <div class="globe-box">
+    <canvas id="globe" width="320" height="320" aria-label="Globe with flight arcs between visited cities" role="img"></canvas>
+    <p class="globe-hint" id="globe-hint">drag to spin</p>
+  </div>
+  <dl class="counters">
+    <div><dt>countries</dt><dd data-count="{{ stats.countries }}">{{ stats.countries }}</dd></div>
+    <div><dt>cities</dt><dd data-count="{{ stats.cities }}">{{ stats.cities }}</dd></div>
+    <div><dt>flights</dt><dd data-count="{{ stats.flights }}">{{ stats.flights }}</dd></div>
+    <div><dt>km in the air</dt><dd data-count="{{ stats.km }}">{{ "{:,}".format(stats.km) }}</dd></div>
+    <div><dt>lairs</dt><dd data-count="{{ nomad.lairs|length }}">{{ nomad.lairs|length }}</dd></div>
+    <div><dt>essays</dt><dd data-count="{{ essay_count }}">{{ essay_count }}</dd></div>
+  </dl>
+</section>
+
+{% if nomad.trips %}
+<section>
+  <h2 class="about-h">~ ls passport/</h2>
+  <div class="stamps">
+    {% for t in nomad.trips|reverse %}
+    {% set rot = ((loop.index * 37) % 28) - 14 %}
+    <span class="stamp{% if loop.index is divisibleby 3 %} round{% endif %}" style="--rot: {{ rot }}deg; --ink: var({{ ['--c-pink', '--c-blue', '--c-yellow', '--c-green', '--c-cyan', '--c-red'][loop.index0 % 6] }})">
+      <b>{{ t.dest.city }}</b><em>✈ {{ t.dest.code }}</em><small>{{ t.date.strftime("%Y·%m") }}</small>
+    </span>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2 class="about-h">~ ls boarding-passes/</h2>
+  <div class="bpass-list">
+    {% for t in nomad.trips %}{{ ui.boarding_pass(t, essay_slugs, site.collection) }}{% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="about-soon">(no trips yet)</p>
+{% endif %}
+{{ ui.data_block(nomad_json) }}
+{% endblock %}
+{% block scripts %}
+<script src="/static/nomad/land.js" defer></script>
+<script src="/static/nomad/nomad.js" defer></script>
+{% endblock %}

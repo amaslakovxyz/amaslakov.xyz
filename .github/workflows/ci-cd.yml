@@ -39,6 +39,9 @@ jobs:
       - name: Test world site (node)
         run: node tests/world/cursor.test.js
 
+      - name: Test blog fx (node)
+        run: node tests/fx/fx-core.test.js
+
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false

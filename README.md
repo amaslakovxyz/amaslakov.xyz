@@ -18,9 +18,27 @@ One ASGI app serves both hosts (`src/blog/shell/hosts.py`):
 just install
 just vendor-htmx
 just dev      # blog: http://localhost:8734, world: http://world.localhost:8734
-just test     # pytest + node world tests
+just test     # pytest + node world and fx tests
 just check    # ruff + mypy + terraform fmt
 ```
+
+## Blog visual effects
+
+Each blog page has a GPU background in `src/blog/web/static/fx/`:
+
+- `scene.js` uses Three.js `WebGPURenderer` (WebGL2 fallback), TSL node materials,
+  GPU compute particles, and bloom + film grain. Templates select a preset with
+  `{% block fx %}`: `hero` (home), `ambient` (default), `void` (404).
+- `fx-core.js` holds the pure decisions (off, static frame, preset, particle
+  budget). `?fx=off`, Save-Data, and no GPU backend turn the scene off;
+  `prefers-reduced-motion` gives one static frame. `?fx=webgl` forces WebGL2.
+- `motion.js` and `xyz.css` add the text scramble, holo avatar tilt, magnetic
+  button, view transitions, scroll reveal, and the reading progress bar.
+
+Three.js is vendored (no npm, no bundler). To change the version, edit `THREE`
+in the `justfile` and the importmap in `templates/shared/base.html`, then run
+`just vendor-three` and commit `static/vendor/three-<version>/`. The recipe deletes
+the old version directory.
 
 ## Runtime (AWS, eu-central-1)
 

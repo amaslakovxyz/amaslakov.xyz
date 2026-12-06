@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script type="importmap">{"imports":{"three/webgpu":"/static/vendor/three-0.187.0/three.webgpu.js","three/tsl":"/static/vendor/three-0.187.0/three.tsl.js","three/addons/":"/static/vendor/three-0.187.0/addons/"}}</script>
   <title>{% block title %}{{ site.title }}{% endblock %}</title>
   <meta name="description" content="{{ site.tagline }}">
   <link rel="canonical" href="{{ site.base_url }}{{ request.url.path }}">
@@ -20,7 +21,8 @@
   <script>(function(){var s=localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s;})();</script>
   <script src="/static/htmx.min.js" defer></script>
 </head>
-<body>
+<body data-fx="{% block fx %}ambient{% endblock %}">
+  <canvas id="fx" aria-hidden="true"></canvas>
   <header class="site-header">
     <a class="brand" href="/">{{ site.title }}</a>
     <nav>
@@ -42,5 +44,8 @@
   <script>
     function toggleTheme(){var r=document.documentElement;var n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;localStorage.setItem('theme',n);}
   </script>
+  <script src="/static/fx/fx-core.js" defer></script>
+  <script src="/static/fx/motion.js" defer></script>
+  <script type="module" src="/static/fx/scene.js"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
 @keyframes blink { 50% { opacity: 0; } }
 .hero .name {
   font-size: clamp(2rem, 7vw, 2.8rem); margin: .1rem 0 .6rem; letter-spacing: -.015em;
-  background: linear-gradient(100deg, var(--c-violet), var(--c-blue) 55%, var(--c-cyan));
+  background: linear-gradient(100deg, var(--c-violet), var(--c-blue) 35%, var(--c-cyan) 65%, var(--c-violet));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .nf { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center;
@@ -54,6 +54,46 @@
 @media (prefers-reduced-motion: reduce) {
   .anim > * { animation: none; } .hero .cursor { animation: none; }
 }
+
+/* fx: CSS-native motion. All of it is opt-in to motion; scroll-driven parts also need support. */
+.holo { display: inline-block; position: relative; border-radius: 12px; justify-self: start; }
+.holo .avatar { display: block; }
+.read-progress { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: fx-vt-out 280ms ease-in both; }
+  ::view-transition-new(root) { animation: fx-vt-in 380ms cubic-bezier(.22,.8,.3,1) both; }
+  .brand { view-transition-name: brand; }
+
+  .hero .name { background-size: 200% 100%; animation: fx-shine 6s ease-in-out infinite alternate; }
+  .hero.anim .name { animation: rise .6s cubic-bezier(.22,.8,.3,1) .07s both,
+    fx-shine 6s ease-in-out infinite alternate; }
+
+  .holo { transform: perspective(700px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+    transition: transform .25s ease-out; }
+  .holo::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
+    mix-blend-mode: color-dodge; opacity: calc(var(--hover, 0) * .55);
+    background:
+      radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 45%),
+      linear-gradient(115deg, transparent 20%, var(--c-cyan) 40%, var(--c-pink) 55%, var(--c-violet) 70%, transparent 85%);
+    background-blend-mode: screen; transition: opacity .3s; }
+
+  .book-btn { transform: translate(var(--tx, 0px), var(--ty, 0px));
+    transition: transform .2s ease-out, filter .2s; }
+
+  @supports (animation-timeline: view()) {
+    .post-list li, .prose > * { animation: fx-reveal linear both;
+      animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .read-progress { display: block; position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 10;
+      transform-origin: 0 50%; background: linear-gradient(90deg, var(--c-violet), var(--c-cyan));
+      animation: fx-progress linear both; animation-timeline: scroll(root block); }
+  }
+}
+@keyframes fx-vt-out { to { opacity: 0; filter: blur(6px); } }
+@keyframes fx-vt-in { from { opacity: 0; filter: blur(6px); } }
+@keyframes fx-shine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes fx-reveal { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } }
+@keyframes fx-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* footer status bar */
 .site-footer { flex-wrap: wrap; gap: .6rem 1rem; }

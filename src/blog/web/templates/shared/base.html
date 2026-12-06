@@ -27,7 +27,7 @@
     <a class="brand" href="/">{{ site.title }}</a>
     <nav>
       <a href="/travel">travel</a>
-      <a href="/{{ site.collection }}">{{ site.collection }}</a>
+      {% if site.show_essays %}<a href="/{{ site.collection }}">{{ site.collection }}</a>{% endif %}
       <button type="button" class="theme-toggle" aria-label="Toggle theme" onclick="toggleTheme()">◐</button>
     </nav>
   </header>

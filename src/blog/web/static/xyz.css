@@ -152,7 +152,6 @@
 @keyframes nomad-eq { 0%, 100% { height: 3px; } 50% { height: 10px; } }
 
 /* lair trading cards (W20); tilt + sheen come from .holo (fx/motion.js) */
-.lairs { margin-top: 2rem; }
 .lair-row { display: flex; gap: 1rem; overflow-x: auto; padding: .4rem .2rem 1rem; scroll-snap-type: x mandatory; }
 .lair-holo { flex: 0 0 auto; scroll-snap-align: start; border-radius: 14px; }
 .lair-holo::after { border-radius: 14px !important; }
@@ -176,10 +175,13 @@
 .lair-card footer { margin-top: auto; font-family: var(--mono); font-size: .64rem; text-transform: uppercase;
   letter-spacing: .08em; opacity: .85; }
 
-/* explore tiles */
-.explore { margin-top: 1.2rem; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
-.tile { display: flex; flex-direction: column; gap: .2rem; padding: .9rem 1rem; border-radius: 12px;
+/* section headings and the travel tile */
+.sec-h { font-size: 1.15rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
+.sec-p { color: var(--muted); margin: 0 0 1rem; max-width: 38rem; }
+.home-travel { margin-top: 1.6rem; }
+.travel-sec { margin-top: 2.4rem; }
+.travel-hero { margin-bottom: .5rem; }
+.tile { display: flex; flex-direction: column; gap: .2rem; padding: .9rem 1rem; border-radius: 12px; max-width: 26rem;
   border: 1px solid var(--border); background: color-mix(in srgb, var(--tc) 7%, transparent);
   color: var(--fg); text-decoration: none; transition: border-color .2s, transform .2s; }
 .tile:hover { text-decoration: none; border-color: var(--tc); transform: translateY(-2px); }
@@ -192,7 +194,6 @@
 .globe-box { text-align: center; }
 #globe { width: 100%; max-width: 320px; height: auto; aspect-ratio: 1; cursor: grab; touch-action: none; }
 #globe:active { cursor: grabbing; }
-.globe-hint { font-family: var(--mono); font-size: .72rem; color: var(--muted); margin: .2rem 0 0; }
 .counters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 0; }
 .counters div { border-left: 2px solid var(--c-violet); padding-left: .75rem; }
 .counters dt { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
@@ -212,24 +213,6 @@
   }
 }
 @keyframes nomad-thump { from { transform: scale(1.8) rotate(var(--rot)); opacity: 0; } to { transform: scale(1) rotate(var(--rot)); opacity: .9; } }
-
-/* boarding passes (W9) */
-.bpass-list { display: grid; gap: .9rem; margin-bottom: 1rem; }
-.bpass { display: flex; border-radius: 14px; overflow: hidden; color: #1d1838; text-decoration: none;
-  background: linear-gradient(135deg, #f4f1ff, #e7f3ff); box-shadow: 0 10px 24px rgba(0,0,0,.28);
-  font-family: var(--mono); transition: transform .25s; }
-a.bpass:hover { text-decoration: none; transform: rotate(-.8deg) translateY(-2px); }
-.bp-main { flex: 1; padding: .8rem 1rem; min-width: 0; }
-.bp-top { font-size: .64rem; color: #6b6684; text-transform: uppercase; letter-spacing: .08em; }
-.bp-route { display: flex; align-items: center; gap: .6rem; font-size: 1.7rem; font-weight: 800; line-height: 1.1; margin: .25rem 0 0; }
-.bp-route i { font-style: normal; font-size: .9rem; color: #6d5bd6; }
-.bp-cities { font-size: .7rem; color: #6b6684; }
-.bp-title { font-family: var(--font); font-weight: 600; font-size: .95rem; margin-top: .35rem; }
-.bp-stub { width: 6.5rem; flex: 0 0 auto; border-left: 2px dashed #b9b2dd; background: #ece8ff; padding: .8rem .7rem;
-  display: flex; flex-direction: column; font-size: .6rem; color: #6b6684; text-transform: uppercase; }
-.bp-stub b { color: #1d1838; font-size: .85rem; margin-bottom: .3rem; }
-.bp-barcode { margin-top: auto; height: 26px;
-  background: repeating-linear-gradient(90deg, #1d1838 0 2px, transparent 2px 4px, #1d1838 4px 5px, transparent 5px 8px); }
 
 /* hello: distance (W10) + guestbook (W18) */
 .distance { font-family: var(--mono); font-size: 1rem; line-height: 1.6; margin: .4rem 0 .6rem; min-height: 3.2em; }

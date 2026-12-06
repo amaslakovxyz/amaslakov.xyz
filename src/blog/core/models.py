@@ -44,6 +44,7 @@ class SiteConfig:
     links: Links = Links()
     booking_url: str | None = None  # e.g. "https://cal.com/amaslakov/30min"
     about: str = ""  # free-form "about me" paragraph shown below the hero
+    show_essays: bool = True  # False hides the essays links; the routes stay live
 
 
 @dataclass(frozen=True, slots=True)

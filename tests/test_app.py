@@ -83,7 +83,7 @@ def test_home_renders_hero() -> None:
     assert "strava.com/athletes" in r.text  # strava social link
     assert ">rss<" not in r.text  # rss not surfaced yet
     assert ">location<" in r.text  # loc row renamed to "location"
-    assert "cat about.md" in r.text  # about section present
+    assert "cat about.md" not in r.text  # about hidden while empty
     assert "FDE / DevSecOps" not in r.text  # role/now moved off xyz (→ com)
 
 
@@ -145,24 +145,32 @@ def _nomad_json(text: str) -> dict[str, object]:
     return data
 
 
-def test_home_has_now_chip_and_lair_cards() -> None:
+def test_home_has_now_chip_and_travel_teaser() -> None:
     r = client.get("/", headers=XYZ)
     assert 'class="now-chip"' in r.text
     assert "shipping amaslakov.xyz" in r.text  # now.yaml "doing"
     assert "updated" in r.text  # freshness is visible (stale "now" = dead site)
-    assert r.text.count('class="lair-card"') >= 3
-    assert "Canggu" in r.text
-    assert 'href="/travel"' in r.text and 'href="/hello"' in r.text
-    assert "sample data" in r.text  # sample files are flagged on the page
+    assert 'href="/travel"' in r.text
+    assert 'class="lair-card"' not in r.text  # lairs live on /travel
+    assert "~ ls" not in r.text  # plain section headings, no shell prompts
+
+
+def test_home_hides_essays_hello_and_about() -> None:
+    r = client.get("/", headers=XYZ)
+    assert 'href="/essays"' not in r.text
+    assert 'href="/hello"' not in r.text
+    assert "coming soon" not in r.text
 
 
 def test_travel_page_renders_widgets() -> None:
     r = client.get("/travel", headers=XYZ)
     assert r.status_code == 200
+    assert r.text.count('class="lair-card"') >= 3
     assert 'id="globe"' in r.text
     assert 'class="stamps"' in r.text
-    assert 'class="bpass"' in r.text
-    assert "Bali, after the hype" in r.text
+    assert 'class="bpass"' not in r.text  # boarding passes removed
+    assert "~ ls" not in r.text
+    assert "sample data" in r.text  # sample files are flagged on the page
     data = _nomad_json(r.text)
     trips = data["trips"]
     assert isinstance(trips, list) and trips

@@ -23,20 +23,3 @@
   </article>
 </div>
 {%- endmacro %}
-
-{% macro boarding_pass(trip, essay_slugs, collection) -%}
-{% set linked = trip.essay and trip.essay in essay_slugs %}
-<{{ 'a' if linked else 'div' }} class="bpass"{% if linked %} href="/{{ collection }}/{{ trip.essay }}"{% endif %}>
-  <div class="bp-main">
-    <div class="bp-top">amaslakov.xyz · {{ 'essay' if linked else 'trip log' }}</div>
-    <div class="bp-route"><span>{{ trip.origin.code }}</span><i>✈</i><span>{{ trip.dest.code }}</span></div>
-    <div class="bp-cities">{{ trip.origin.city }} → {{ trip.dest.city }}</div>
-    <div class="bp-title">{{ trip.title }}</div>
-  </div>
-  <div class="bp-stub">
-    <span>date</span><b>{{ trip.date.strftime("%b %y")|upper }}</b>
-    <span>to</span><b>{{ trip.dest.country }}</b>
-    <div class="bp-barcode" aria-hidden="true"></div>
-  </div>
-</{{ 'a' if linked else 'div' }}>
-{%- endmacro %}

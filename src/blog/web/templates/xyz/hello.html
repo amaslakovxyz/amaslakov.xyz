@@ -20,7 +20,7 @@
 
 <section class="guestbook">
   <div class="divider" aria-hidden="true">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ <b>◆</b> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</div>
-  <h2 class="about-h">~ cat guestbook.txt {{ ui.sample_badge(nomad) }}</h2>
+  <h2 class="sec-h">Guestbook {{ ui.sample_badge(nomad) }}</h2>
   <div class="notes">
     {% for n in nomad.notes %}
     <figure class="note" style="--rot: {{ ((loop.index * 29) % 10) - 5 }}deg; --paper: {{ ['#fff59d', '#ffccbc', '#c5e1a5', '#b3e5fc', '#e1bee7'][loop.index0 % 5] }}">

@@ -1,12 +1,15 @@
 {% extends "shared/base.html" %}
+{% block fx %}hero{% endblock %}
 {% block content %}
 <section class="hero anim">
   <p class="prompt"><span class="c">~</span> whoami<span class="cursor">&nbsp;</span></p>
-  <h1 class="name">{{ site.author }}</h1>
+  <h1 class="name" data-scramble>{{ site.author }}</h1>
 
   <div class="nf">
-    <img class="avatar" src="/static/img/anton-pixel.png" width="150" height="150"
-         alt="Anton — pixel art">
+    <div class="holo">
+      <img class="avatar" src="/static/img/anton-pixel.png" width="150" height="150"
+           alt="Anton — pixel art">
+    </div>
     <div class="nf-info">
       {% if site.location %}
       <div><span class="k">location</span><span class="v"><span class="pin">◉</span>
@@ -29,7 +32,7 @@
 
   {% if site.booking_url %}
   <p class="book-line">
-    <a class="book-btn" href="{{ site.booking_url }}" target="_blank" rel="noopener">◷ book a slot →</a>
+    <a class="book-btn" href="{{ site.booking_url }}" target="_blank" rel="noopener" data-magnetic>◷ book a slot →</a>
   </p>
   {% endif %}
 </section>

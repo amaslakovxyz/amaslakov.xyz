@@ -1,3 +1,6 @@
+import json
+import re
+
 from fastapi.testclient import TestClient
 
 from blog.shell.app import create_app
@@ -110,3 +113,24 @@ def test_head_requests_succeed() -> None:
 def test_wrong_method_is_405_not_500() -> None:
     r = TestClient(create_app(), raise_server_exceptions=False).post("/", headers=XYZ)
     assert r.status_code == 405
+
+
+def test_fx_modules_resolve() -> None:
+    # A broken importmap path or a missing vendored sibling silently means no 3D in production.
+    text = client.get("/", headers=XYZ).text
+    m = re.search(r'<script type="importmap">(.*?)</script>', text, re.S)
+    assert m, "importmap missing"
+    imports: dict[str, str] = json.loads(m.group(1))["imports"]
+    addons = imports["three/addons/"]
+    urls = [u for u in imports.values() if not u.endswith("/")]
+    urls += re.findall(r'src="(/static/fx/[^"]+)"', text)
+    urls += [
+        f"{addons}tsl/display/BloomNode.js",
+        f"{addons}tsl/display/FilmNode.js",
+        "/static/vendor/three-0.187.0/three.core.js",
+    ]
+    assert len(urls) >= 8
+    for url in urls:
+        r = client.get(url)
+        assert r.status_code == 200, url
+        assert "javascript" in r.headers["content-type"], url

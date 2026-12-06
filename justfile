@@ -14,6 +14,7 @@ run:
 test:
     uv run pytest -q
     node tests/world/cursor.test.js
+    node tests/fx/fx-core.test.js
 
 check:
     uv run ruff check .
@@ -23,6 +24,16 @@ check:
 vendor-htmx:
     curl -fsSL https://unpkg.com/htmx.org@2.0.3/dist/htmx.min.js \
         -o src/blog/web/static/htmx.min.js
+
+THREE := "0.187.0"
+
+# Vendor Three.js (WebGPU build + TSL + two post FX addons). Bump THREE here AND the importmap in templates/shared/base.html.
+vendor-three:
+    rm -rf src/blog/web/static/vendor/three-{{THREE}}
+    mkdir -p src/blog/web/static/vendor/three-{{THREE}}/addons/tsl/display
+    for f in core tsl webgpu; do curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/build/three.$f.min.js -o src/blog/web/static/vendor/three-{{THREE}}/three.$f.js; done
+    for f in BloomNode FilmNode; do curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/examples/jsm/tsl/display/$f.js -o src/blog/web/static/vendor/three-{{THREE}}/addons/tsl/display/$f.js; done
+    curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/LICENSE -o src/blog/web/static/vendor/three-{{THREE}}/LICENSE
 
 ART_REPO := env_var_or_default("ART_REPO", env_var("HOME") + "/workspace/art")
 

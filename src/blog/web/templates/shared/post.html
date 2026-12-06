@@ -1,8 +1,9 @@
 {% extends "shared/base.html" %}
 {% block title %}{{ post.meta.title }} · {{ site.title }}{% endblock %}
 {% block content %}
+<div class="read-progress" aria-hidden="true"></div>
 <article class="post">
-  <h1>{{ post.meta.title }}</h1>
+  <h1 style="view-transition-name: p-{{ post.meta.slug }}">{{ post.meta.title }}</h1>
   <time datetime="{{ post.meta.date.isoformat() }}">{{ post.meta.date.isoformat() }}</time>
   {% if post.meta.tags %}
   <div class="tags">{% for t in post.meta.tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>

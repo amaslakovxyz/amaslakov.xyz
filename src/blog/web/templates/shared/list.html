@@ -5,11 +5,11 @@
 {% if tags %}
 <div class="tags">
   <a class="tag {% if not active_tag %}active{% endif %}" href="/{{ site.collection }}"
-     hx-get="/{{ site.collection }}" hx-target="#items" hx-push-url="true">all</a>
+     hx-get="/{{ site.collection }}" hx-target="#items" hx-push-url="true" hx-swap="innerHTML transition:true">all</a>
   {% for t in tags %}
   <a class="tag {% if t == active_tag %}active{% endif %}"
      href="/{{ site.collection }}?tag={{ t }}"
-     hx-get="/{{ site.collection }}?tag={{ t }}" hx-target="#items" hx-push-url="true">{{ t }}</a>
+     hx-get="/{{ site.collection }}?tag={{ t }}" hx-target="#items" hx-push-url="true" hx-swap="innerHTML transition:true">{{ t }}</a>
   {% endfor %}
 </div>
 {% endif %}

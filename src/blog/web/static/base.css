@@ -14,6 +14,11 @@ body {
   background: var(--bg); color: var(--fg); font-family: var(--font);
   line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
+/* Background GPU scene (static/fx/scene.js). Body background propagates to the viewport,
+   so the fixed canvas at z-index -1 paints above it and below all content. */
+#fx { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1;
+  pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+#fx.on { opacity: 1; }
 main { max-width: var(--maxw); margin: 0 auto; padding: 2rem 1.25rem; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }

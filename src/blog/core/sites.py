@@ -28,6 +28,7 @@ SITES: dict[SiteId, SiteConfig] = {
         booking_url="https://cal.com/anton-maslakov-14shkq/30min",
         # Write your "about me" paragraph here; it renders below the hero.
         about="",
+        show_essays=False,  # hidden until there are essays worth a link
     ),
 }
 

@@ -1,0 +1,21 @@
+# Past trips only, never a future one. They feed the travel page:
+# globe arcs, passport stamps, counters, and boarding-pass cards.
+# "essay" is the slug of an essay in content/xyz/essays (optional).
+# SAMPLE: these trips are placeholders. Replace them and set sample: false.
+sample: true
+places:
+  TBS: {city: Tbilisi, country: GE, lat: 41.72, lon: 44.79}
+  EVN: {city: Yerevan, country: AM, lat: 40.15, lon: 44.40}
+  IST: {city: Istanbul, country: TR, lat: 41.26, lon: 28.74}
+  DPS: {city: Denpasar, country: ID, lat: -8.75, lon: 115.17}
+  BKK: {city: Bangkok, country: TH, lat: 13.69, lon: 100.75}
+  LIS: {city: Lisbon, country: PT, lat: 38.77, lon: -9.13}
+  CGN: {city: Cologne, country: DE, lat: 50.87, lon: 7.14}
+trips:
+  - {date: 2025-05-10, from: TBS, to: EVN, title: "Ararat from the wrong side of the border"}
+  - {date: 2025-12-02, from: TBS, to: IST, title: "Two continents, one ferry"}
+  - {date: 2026-01-15, from: IST, to: BKK, title: "Bangkok: the visa run that became a month"}
+  - {date: 2026-03-02, from: BKK, to: DPS, title: "Bali, after the hype"}
+  - {date: 2026-06-20, from: DPS, to: LIS, title: "Lisbon hills as a training plan"}
+  - {date: 2026-11-05, from: LIS, to: CGN, title: "Cologne in the rain"}
+  - {date: 2026-11-20, from: CGN, to: TBS, title: "Home again, whatever home means"}

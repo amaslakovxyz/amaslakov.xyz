@@ -1,0 +1,25 @@
+{# Shared macros for the nomad widgets. #}
+
+{% macro sample_badge(nomad) -%}
+{% if nomad.sample %}<span class="sample-badge" title="Placeholder data: see content/xyz/data/*.yaml">sample data</span>{% endif %}
+{%- endmacro %}
+
+{% macro data_block(nomad_json) -%}
+<script type="application/json" id="nomad-data">{{ nomad_json|tojson }}</script>
+{%- endmacro %}
+
+{% macro lair_card(lair) -%}
+<div class="holo lair-holo">
+  <article class="lair-card" style="--c1: {{ lair.colors[0] }}; --c2: {{ lair.colors[1] }}">
+    <header><b>{{ lair.place.city }}</b><small>{{ lair.place.country }}</small></header>
+    <div class="lair-art" aria-hidden="true">{{ lair.emoji }}</div>
+    <dl class="lair-stats">
+      {% for key, val in [("wifi", lair.stats.wifi), ("cost", lair.stats.cost), ("sun", lair.stats.sun), ("vibe", lair.stats.vibe), ("chaos", lair.stats.chaos)] %}
+      <dt>{{ key }}</dt><dd><span class="bar" style="--w: {{ val }}%"></span><span class="num">{{ val }}</span></dd>
+      {% endfor %}
+    </dl>
+    <p class="lair-flavor">“{{ lair.flavor }}”</p>
+    <footer>{{ lair.role }}</footer>
+  </article>
+</div>
+{%- endmacro %}

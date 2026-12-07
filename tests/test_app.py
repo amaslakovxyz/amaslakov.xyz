@@ -1,5 +1,7 @@
 import json
 import re
+import shutil
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -83,7 +85,7 @@ def test_home_renders_hero() -> None:
     assert "strava.com/athletes" in r.text  # strava social link
     assert ">rss<" not in r.text  # rss not surfaced yet
     assert ">location<" in r.text  # loc row renamed to "location"
-    assert "cat about.md" in r.text  # about section present
+    assert "cat about.md" not in r.text  # about hidden while empty
     assert "FDE / DevSecOps" not in r.text  # role/now moved off xyz (→ com)
 
 
@@ -136,3 +138,81 @@ def test_fx_modules_resolve() -> None:
         r = client.get(url)
         assert r.status_code == 200, url
         assert "javascript" in r.headers["content-type"], url
+
+
+def _nomad_json(text: str) -> dict[str, object]:
+    m = re.search(r'<script type="application/json" id="nomad-data">(.*?)</script>', text, re.S)
+    assert m, "nomad data block missing"
+    data: dict[str, object] = json.loads(m.group(1))
+    return data
+
+
+def test_home_has_now_chip_and_travel_teaser() -> None:
+    r = client.get("/", headers=XYZ)
+    assert 'class="now-chip"' in r.text
+    assert "shipping amaslakov.xyz" in r.text  # now.yaml "doing"
+    assert "updated" in r.text  # freshness is visible (stale "now" = dead site)
+    assert 'href="/travel"' in r.text
+    assert 'class="lair-card"' not in r.text  # lairs live on /travel
+    assert "~ ls" not in r.text  # plain section headings, no shell prompts
+
+
+def test_home_hides_essays_hello_and_about() -> None:
+    r = client.get("/", headers=XYZ)
+    assert 'href="/essays"' not in r.text
+    assert 'href="/hello"' not in r.text
+    assert "coming soon" not in r.text
+
+
+def test_travel_page_renders_widgets() -> None:
+    r = client.get("/travel", headers=XYZ)
+    assert r.status_code == 200
+    assert r.text.count('class="lair-card"') >= 3
+    assert 'id="globe"' in r.text
+    assert 'class="stamps"' in r.text
+    assert 'class="bpass"' not in r.text  # boarding passes removed
+    assert "~ ls" not in r.text
+    assert "sample data" in r.text  # sample files are flagged on the page
+    data = _nomad_json(r.text)
+    trips = data["trips"]
+    assert isinstance(trips, list) and trips
+    assert {"from", "to", "date"} <= set(trips[0])
+    assert "/static/nomad/land.js" in r.text
+
+
+def test_hello_page_renders_guestbook_and_distance() -> None:
+    r = client.get("/hello", headers=XYZ)
+    assert r.status_code == 200
+    assert 'id="distance"' in r.text
+    assert "Leave a note" in r.text
+    data = _nomad_json(r.text)
+    assert data["now"] and data["now"]["tz"] == "Asia/Tbilisi"  # type: ignore[index]
+
+
+def test_nomad_pages_load_no_external_scripts() -> None:
+    for path in ("/", "/travel", "/hello"):
+        text = client.get(path, headers=XYZ).text
+        assert not re.search(r'<script[^>]+src="https?://', text), path
+        for src in re.findall(r'src="(/static/nomad/[^"]+)"', text):
+            assert client.get(src).status_code == 200, src
+
+
+def test_nomad_pages_answer_head() -> None:
+    for path in ("/travel", "/hello"):
+        assert client.head(path, headers=XYZ).status_code == 200, path
+
+
+def test_stamp_links_to_its_essay(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "content", content)
+    trips = content / "xyz" / "data" / "trips.yaml"
+    trips.write_text(
+        trips.read_text(encoding="utf-8").replace(
+            'title: "Bali, after the hype"}', 'title: "Bali, after the hype", essay: on-beginnings}'
+        ),
+        encoding="utf-8",
+    )
+    app = create_app()
+    app.state.settings.content_root = content
+    text = TestClient(app).get("/travel", headers=XYZ).text
+    assert 'href="/essays/on-beginnings"' in text

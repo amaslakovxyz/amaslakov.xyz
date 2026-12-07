@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler
@@ -15,12 +17,14 @@ from starlette.templating import Jinja2Templates
 
 from blog.core.feed import render_feed
 from blog.core.models import Post, SiteConfig
+from blog.core.nomad import days_since, nomad_payload, travel_stats
 from blog.core.sitemap import render_sitemap
 from blog.core.sites import SITES, resolve_site
 from blog.shell.buildinfo import build_status
 from blog.shell.config import Settings, get_settings
 from blog.shell.hosts import HostDispatch
 from blog.shell.loader import load_posts
+from blog.shell.nomad_loader import load_nomad
 
 _WEB = Path(__file__).resolve().parent.parent / "web"
 _templates = Jinja2Templates(directory=str(_WEB / "templates"))
@@ -39,6 +43,22 @@ def _load(request: Request, site: SiteConfig) -> tuple[Post, ...]:
     return load_posts(request.app.state.settings.content_root, site)
 
 
+def _nomad_context(
+    request: Request, site: SiteConfig, posts: tuple[Post, ...] | None = None
+) -> dict[str, Any]:
+    """Template context for the nomad widgets (now chip, lairs, travel, hello)."""
+    nomad = load_nomad(request.app.state.settings.content_root, site)
+    posts = _load(request, site) if posts is None else posts
+    return {
+        "nomad": nomad,
+        "nomad_json": nomad_payload(nomad),
+        "stats": travel_stats(nomad.trips),
+        "essay_count": len(posts),
+        "essay_slugs": {p.meta.slug for p in posts},
+        "now_age": days_since(nomad.now.updated, today=date.today()) if nomad.now else None,
+    }
+
+
 def _filter_tag(posts: tuple[Post, ...], tag: str | None) -> tuple[Post, ...]:
     if not tag:
         return posts
@@ -55,10 +75,21 @@ def create_app() -> FastAPI:
     def index(request: Request) -> Response:
         site = _site_for(request)
         posts = _load(request, site)
-        return _templates.TemplateResponse(
-            request, f"{site.site_id}/index.html", {"site": site, "posts": posts[:5]}
-        )
+        ctx = {"site": site, "posts": posts[:5], **_nomad_context(request, site, posts)}
+        return _templates.TemplateResponse(request, f"{site.site_id}/index.html", ctx)
 
+    # Declared before "/{collection}" so these paths are not read as a collection.
+    @app.api_route("/travel", methods=_READ, response_class=HTMLResponse)
+    def travel(request: Request) -> Response:
+        site = _site_for(request)
+        ctx = {"site": site, **_nomad_context(request, site)}
+        return _templates.TemplateResponse(request, f"{site.site_id}/travel.html", ctx)
+
+    @app.api_route("/hello", methods=_READ, response_class=HTMLResponse)
+    def hello(request: Request) -> Response:
+        site = _site_for(request)
+        ctx = {"site": site, **_nomad_context(request, site)}
+        return _templates.TemplateResponse(request, f"{site.site_id}/hello.html", ctx)
 
     @app.api_route("/feed.xml", methods=_READ)
     def feed(request: Request) -> Response:

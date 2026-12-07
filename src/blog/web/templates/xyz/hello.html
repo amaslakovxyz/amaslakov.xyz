@@ -1,0 +1,41 @@
+{% extends "shared/base.html" %}
+{% import "xyz/_nomad.html" as ui %}
+{% block title %}hello · {{ site.title }}{% endblock %}
+{% block og_title %}say hello · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="prompt"><span class="c">~</span> ping anton</p>
+  <h1 class="name" data-scramble>Hello, stranger</h1>
+  <div class="distance" id="distance">
+    {% if nomad.now %}I am in <b>{{ nomad.now.place.city }}</b> now.{% endif %}
+  </div>
+  <p class="dim-line">Your browser time zone gives this guess. Nothing is stored or sent.
+    <label>Not there? <select id="distance-pick" class="pick"></select></label></p>
+  {% if site.booking_url %}
+  <p class="book-line">
+    <a class="book-btn" href="{{ site.booking_url }}" target="_blank" rel="noopener" data-magnetic>◷ coffee or a call →</a>
+  </p>
+  {% endif %}
+</section>
+
+<section class="guestbook">
+  <div class="divider" aria-hidden="true">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ <b>◆</b> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</div>
+  <h2 class="sec-h">Guestbook {{ ui.sample_badge(nomad) }}</h2>
+  <div class="notes">
+    {% for n in nomad.notes %}
+    <figure class="note" style="--rot: {{ ((loop.index * 29) % 10) - 5 }}deg; --paper: {{ ['#fff59d', '#ffccbc', '#c5e1a5', '#b3e5fc', '#e1bee7'][loop.index0 % 5] }}">
+      <blockquote>{{ n.text }}</blockquote>
+      <figcaption>— {{ n.name }}, {{ n.origin }} · {{ n.date.strftime("%b %Y") }}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  <p class="leave">
+    {% if site.links.email %}
+    <a class="book-btn alt" href="{{ site.links.email }}?subject=Guestbook%20note">✎ Leave a note</a>
+    {% endif %}
+    <span class="dim">I read every note and pin the good ones here. A Telegram bot for notes comes next.</span>
+  </p>
+</section>
+{{ ui.data_block(nomad_json) }}
+{% endblock %}
+{% block scripts %}<script src="/static/nomad/nomad.js" defer></script>{% endblock %}

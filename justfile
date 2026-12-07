@@ -38,6 +38,11 @@ vendor-three:
     for f in BloomNode FilmNode; do curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/examples/jsm/tsl/display/$f.js -o src/blog/web/static/vendor/three-{{THREE}}/addons/tsl/display/$f.js; done
     curl -fsSL https://cdn.jsdelivr.net/npm/three@{{THREE}}/LICENSE -o src/blog/web/static/vendor/three-{{THREE}}/LICENSE
 
+# Regenerate the travel-globe land dots (Natural Earth 110m via world-atlas, public domain / ISC).
+vendor-land:
+    curl -fsSL https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json -o build/land-110m.json
+    python3 scripts/gen-land-dots.py build/land-110m.json > src/blog/web/static/nomad/land.js
+
 ART_REPO := env_var_or_default("ART_REPO", env_var("HOME") + "/workspace/art")
 
 # Refresh the «Монолит» content snapshot from the art repo (then commit it)

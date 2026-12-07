@@ -1,0 +1,35 @@
+# Nomad lairs: the trading cards on the home page.
+# Stats are 0..100. "cost" is cheapness: higher = cheaper.
+# SAMPLE: the stats and flavour lines are placeholders. Set sample: false after review.
+sample: true
+lairs:
+  - slug: tbilisi
+    city: Tbilisi
+    country: GE
+    lat: 41.72
+    lon: 44.79
+    emoji: "🏔"
+    role: home base
+    colors: ["#1a9ba3", "#3a2a6a"]
+    stats: {wifi: 70, cost: 85, sun: 60, vibe: 90, chaos: 65}
+    flavor: Every guest is a gift from God. Every taxi is a negotiation.
+  - slug: canggu
+    city: Canggu
+    country: ID
+    lat: -8.65
+    lon: 115.13
+    emoji: "🌴"
+    role: winter lair
+    colors: ["#2f9e66", "#1a4a6a"]
+    stats: {wifi: 80, cost: 55, sun: 95, vibe: 70, chaos: 80}
+    flavor: Came for the surf, stayed for the smoothie bowls, left because of the traffic.
+  - slug: lisbon
+    city: Lisbon
+    country: PT
+    lat: 38.72
+    lon: -9.14
+    emoji: "🌊"
+    role: Schengen base
+    colors: ["#d0455a", "#b5852a"]
+    stats: {wifi: 85, cost: 35, sun: 80, vibe: 85, chaos: 30}
+    flavor: Seven hills = free interval training, paid in pastéis de nata.

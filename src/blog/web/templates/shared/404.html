@@ -5,7 +5,7 @@
 <section class="hero">
   <p class="prompt"><span class="c">~</span> cat /dev/null</p>
   <h1 class="name" data-scramble>404</h1>
-  <p>This page could not be found. <a href="/">Home</a> ·
-     <a href="/{{ site.collection }}">{{ site.collection }}</a></p>
+  <p>This page could not be found. <a href="/">Home</a>
+     {% if site.show_essays %}· <a href="/{{ site.collection }}">{{ site.collection }}</a>{% endif %}</p>
 </section>
 {% endblock %}

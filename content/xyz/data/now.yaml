@@ -1,0 +1,13 @@
+# Public "now" status for the home page now chip.
+# City level only. Do not put a street, a hotel, or a future destination here.
+# Edit by hand for now; a Telegram bot will commit to this file later.
+updated: 2026-12-07
+city: Tbilisi
+country: GE
+lat: 41.72
+lon: 44.79
+coords: "41.7°N 44.8°E"
+tz: Asia/Tbilisi
+doing: shipping amaslakov.xyz
+reading: ""     # e.g. "The Dhammapada"
+listening: ""   # e.g. "Boards of Canada — Roygbiv"
